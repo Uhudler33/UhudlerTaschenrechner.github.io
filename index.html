@@ -1,0 +1,521 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEBULA X ∞ SOUND SYSTEM</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+    background:#080313;
+    color:white;
+    font-family:Arial,sans-serif;
+    overflow-x:hidden;
+}
+
+body::before {
+    content:"";
+    position:fixed;
+    inset:-50%;
+    z-index:-1;
+    background:conic-gradient(
+        #ff00dd,#6000ff,#00eaff,
+        #00ff80,#ffff00,#ff4400,#ff00dd
+    );
+    filter:blur(100px);
+    opacity:.2;
+    animation:universe 20s linear infinite;
+}
+
+@keyframes universe {
+    to { transform:rotate(360deg); }
+}
+
+.calculator {
+    width:440px;
+    max-width:100%;
+    padding:22px;
+    border-radius:30px;
+    background:#11091f;
+    border:2px solid #a000ff;
+    box-shadow:0 0 30px #a000ff,0 0 80px #00eaff55;
+}
+
+.logo {
+    text-align:center;
+    font-size:29px;
+    font-weight:1000;
+    letter-spacing:5px;
+    color:#00fff0;
+    text-shadow:0 0 20px #00fff0;
+    margin-bottom:20px;
+}
+
+.display {
+    background:#03020b;
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:17px;
+    min-height:110px;
+    text-align:right;
+    box-shadow:inset 0 0 20px #7900ff;
+}
+
+#screen {
+    font-size:38px;
+    font-weight:bold;
+    color:#00fff0;
+    overflow-wrap:anywhere;
+    text-shadow:0 0 15px #00fff0;
+}
+
+#history {
+    color:#b38bd1;
+    font-size:13px;
+    min-height:20px;
+}
+
+.keys {
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:9px;
+}
+
+button {
+    height:58px;
+    border:1px solid #ffffff22;
+    border-radius:14px;
+    color:white;
+    background:linear-gradient(145deg,#412052,#170c27);
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.15s;
+}
+
+button:hover {
+    transform:translateY(-3px);
+    filter:brightness(1.6);
+    box-shadow:0 0 20px #ff00ff;
+}
+
+button:active { transform:scale(.92); }
+
+.op { background:#7412a0;color:#ffb5ff; }
+.fun { background:#075c73;color:#00fff0; }
+.clear { background:#b31358; }
+.equal {
+    grid-column:span 2;
+    grid-row:span 2;
+    height:125px;
+    font-size:38px;
+    background:linear-gradient(135deg,#00ffcb,#00aaff,#a000ff);
+    color:#080313;
+}
+.zero { grid-column:span 2; }
+
+.sound-panel {
+    margin-top:22px;
+    padding:17px;
+    border-radius:17px;
+    background:#090513;
+    border:1px solid #6c2497;
+    box-shadow:inset 0 0 15px #45007855;
+}
+
+.sound-title {
+    text-align:center;
+    font-weight:900;
+    color:#ff4ce5;
+    letter-spacing:3px;
+    margin-bottom:15px;
+}
+
+.sound-controls {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.sound-controls button {
+    height:48px;
+    font-size:13px;
+}
+
+.sound-btn {
+    background:linear-gradient(135deg,#ff00c8,#7900ff);
+}
+
+.bass-btn {
+    background:linear-gradient(135deg,#00d9ff,#005baf);
+}
+
+.warp-btn {
+    background:linear-gradient(135deg,#ff9100,#ff0055);
+}
+
+.mute-btn {
+    background:linear-gradient(135deg,#444,#171717);
+}
+
+.volume {
+    margin-top:17px;
+    color:#00fff0;
+    font-size:12px;
+}
+
+input[type=range] {
+    width:100%;
+    accent-color:#ff00dd;
+    margin-top:10px;
+}
+
+#soundStatus {
+    text-align:center;
+    margin-top:13px;
+    color:#00ff9d;
+    font-size:11px;
+    letter-spacing:2px;
+}
+
+.footer {
+    text-align:center;
+    margin-top:18px;
+    color:#9874b5;
+    font-size:10px;
+    letter-spacing:4px;
+}
+
+@media(max-width:400px) {
+    .keys { gap:6px; }
+    button { font-size:15px;height:50px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <div class="logo">NEBULA X ∞</div>
+
+    <div class="display">
+        <div id="history">SOUND SYSTEM READY</div>
+        <div id="screen">0</div>
+    </div>
+
+    <div class="keys">
+        <button class="clear" onclick="clearAll()">AC</button>
+        <button class="fun" onclick="backspace()">DEL</button>
+        <button class="fun" onclick="append('(')">(</button>
+        <button class="fun" onclick="append(')')">)</button>
+        <button class="op" onclick="append('/')">÷</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="op" onclick="append('*')">×</button>
+        <button class="fun" onclick="append('%')">%</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="op" onclick="append('-')">−</button>
+        <button class="fun" onclick="append('**')">xʸ</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="op" onclick="append('+')">+</button>
+        <button class="fun" onclick="append('Math.sqrt(')">√</button>
+
+        <button class="zero" onclick="append('0')">0</button>
+        <button onclick="append('.')">,</button>
+        <button class="equal" onclick="calculate()">=</button>
+    </div>
+
+    <div class="sound-panel">
+
+        <div class="sound-title">✦ NEBULA SOUND ENGINE ✦</div>
+
+        <div class="sound-controls">
+            <button class="sound-btn" onclick="playTechno()">
+                ▶ TECHNO
+            </button>
+
+            <button class="bass-btn" onclick="playBass()">
+                ◉ DEEP BASS
+            </button>
+
+            <button class="warp-btn" onclick="playWarp()">
+                ⚡ LASER WARP
+            </button>
+
+            <button class="mute-btn" onclick="toggleSound()">
+                🔇 SOUND ON/OFF
+            </button>
+        </div>
+
+        <div class="volume">
+            MASTER VOLUME
+            <input id="volume" type="range"
+                   min="0" max="100" value="35">
+        </div>
+
+        <div id="soundStatus">SOUND ENGINE STANDBY</div>
+    </div>
+
+    <div class="footer">
+        MATHEMATICS MEETS TECHNO
+    </div>
+</div>
+
+<script>
+/* AUDIO ENGINE */
+
+let audio;
+let master;
+let muted = false;
+
+function initAudio() {
+    if (!audio) {
+        audio = new (window.AudioContext ||
+                     window.webkitAudioContext)();
+
+        master = audio.createGain();
+        master.gain.value = 0.35;
+        master.connect(audio.destination);
+    }
+
+    if (audio.state === "suspended") audio.resume();
+
+    master.gain.value = muted ? 0 :
+        Number(document.getElementById("volume").value)/100;
+}
+
+document.getElementById("volume").addEventListener("input", e => {
+    if (!master) return;
+    master.gain.setTargetAtTime(
+        muted ? 0 : Number(e.target.value)/100,
+        audio.currentTime,
+        0.02
+    );
+});
+
+function tone(freq, duration=.12, type="sine",
+              volume=.3, slide=0) {
+
+    initAudio();
+
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq,audio.currentTime);
+
+    if (slide) {
+        osc.frequency.exponentialRampToValueAtTime(
+            Math.max(20,freq+slide),
+            audio.currentTime+duration
+        );
+    }
+
+    gain.gain.setValueAtTime(volume,audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        .001,audio.currentTime+duration
+    );
+
+    osc.connect(gain);
+    gain.connect(master);
+
+    osc.start();
+    osc.stop(audio.currentTime+duration);
+}
+
+/* INDIVIDUAL BUTTON SOUNDS */
+
+function buttonSound(value) {
+    const notes = {
+        "0":220,"1":261,"2":293,"3":329,
+        "4":349,"5":392,"6":440,
+        "7":493,"8":523,"9":587,
+        "+":660,"-":330,"*":780,
+        "/":880,"%":990
+    };
+
+    tone(notes[value] || 500,.09,"triangle",.12);
+}
+
+function clearSound() {
+    tone(450,.2,"sawtooth",.15,-350);
+}
+
+function successSound() {
+    tone(440,.15,"sine");
+    setTimeout(()=>tone(660,.15,"sine"),130);
+    setTimeout(()=>tone(880,.3,"sine"),260);
+}
+
+function errorSound() {
+    tone(120,.35,"sawtooth",.25,-70);
+}
+
+/* TECHNO SOUND GENERATOR */
+
+let technoTimer = null;
+let technoStep = 0;
+
+function playTechno() {
+    initAudio();
+    stopTechno();
+
+    document.getElementById("soundStatus")
+        .textContent="✦ TECHNO SEQUENCE ACTIVE";
+
+    const bass = [55,55,82,55,110,82,55,73];
+    const lead = [440,523,659,784,659,523,880,659];
+
+    technoTimer = setInterval(()=>{
+        const t = audio.currentTime;
+
+        tone(bass[technoStep%8],.18,"sawtooth",.35);
+        setTimeout(()=>{
+            if(!muted) tone(lead[technoStep%8],.1,"square",.08);
+        },80);
+
+        // Kick-like bass pulse
+        const kick = audio.createOscillator();
+        const gain = audio.createGain();
+
+        kick.type="sine";
+        kick.frequency.setValueAtTime(130,t);
+        kick.frequency.exponentialRampToValueAtTime(35,t+.12);
+
+        gain.gain.setValueAtTime(.8,t);
+        gain.gain.exponentialRampToValueAtTime(.001,t+.15);
+
+        kick.connect(gain);
+        gain.connect(master);
+        kick.start(t);
+        kick.stop(t+.16);
+
+        technoStep++;
+    },250);
+}
+
+function stopTechno() {
+    if(technoTimer) clearInterval(technoTimer);
+    technoTimer=null;
+}
+
+/* SPECIAL EFFECTS */
+
+function playBass() {
+    initAudio();
+    tone(65,.8,"sawtooth",.6,-40);
+    setTimeout(()=>tone(45,.6,"sine",.7),150);
+
+    document.getElementById("soundStatus")
+        .textContent="DEEP BASS ACTIVATED";
+}
+
+function playWarp() {
+    initAudio();
+    tone(1400,.8,"sawtooth",.3,-1300);
+
+    setTimeout(()=>{
+        tone(90,.5,"sawtooth",.35,700);
+    },350);
+
+    document.getElementById("soundStatus")
+        .textContent="WARP DRIVE ACTIVATED";
+}
+
+function toggleSound() {
+    initAudio();
+    muted=!muted;
+
+    master.gain.setTargetAtTime(
+        muted?0:Number(document.getElementById("volume").value)/100,
+        audio.currentTime,.02
+    );
+
+    document.getElementById("soundStatus")
+        .textContent=muted?"SOUND MUTED":"SOUND ACTIVE";
+}
+
+/* CALCULATOR */
+
+let expression="";
+const screen=document.getElementById("screen");
+const history=document.getElementById("history");
+
+function update() {
+    screen.textContent=expression || "0";
+}
+
+function append(v) {
+    expression+=v;
+    update();
+    buttonSound(v);
+}
+
+function clearAll() {
+    expression="";
+    update();
+    history.textContent="SYSTEM READY";
+    clearSound();
+}
+
+function backspace() {
+    expression=expression.slice(0,-1);
+    update();
+    tone(300,.06,"square",.08);
+}
+
+function calculate() {
+    if(!expression) return;
+
+    try {
+        if(!/^[0-9+\-*/().%\s]+$/.test(expression))
+            throw Error();
+
+        const result=Function(
+            '"use strict"; return ('+expression+')'
+        )();
+
+        if(!Number.isFinite(result)) throw Error();
+
+        history.textContent=expression+" =";
+        expression=String(Number(result.toPrecision(12)));
+        update();
+
+        successSound();
+
+    } catch {
+        screen.textContent="ERROR!";
+        history.textContent="INVALID CALCULATION";
+        expression="";
+        errorSound();
+    }
+}
+
+document.addEventListener("keydown",e=>{
+    if(/^[0-9.+\-*/()%]$/.test(e.key)) append(e.key);
+    if(e.key==="Enter") calculate();
+    if(e.key==="Backspace") backspace();
+    if(e.key==="Escape") clearAll();
+});
+</script>
+
+</body>
+</html>
